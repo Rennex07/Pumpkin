@@ -8167,6 +8167,17 @@ interface event {
         kick-message: text-component
     }
 
+    /// Fired before a landing entity turns farmland into dirt.
+    record farmland-trample-event {
+        /// The world containing the farmland and entity.
+        target-world: %world,
+        /// The position of the farmland.
+        block-pos: block-pos,
+        /// The entity ID of the player or mob that landed on the farmland.
+        entity-id: s32,
+        cancelled: bool
+    }
+
     enum event-type {
         player-join,
         player-leave,
@@ -8456,6 +8467,7 @@ interface event {
         player-chat-render,
         player-chat-viewer,
         player-authentication-failed,
+        farmland-trample,
     }
 
     resource event {
@@ -9325,6 +9337,9 @@ interface event {
 
         get-player-authentication-failed: func() -> result<player-authentication-failed-event>;
         set-player-authentication-failed: func(data: player-authentication-failed-event) -> result;
+
+        get-farmland-trample: func() -> result<farmland-trample-event>;
+        set-farmland-trample: func(data: farmland-trample-event) -> result;
     }
 }
 
