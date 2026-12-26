@@ -116,7 +116,7 @@ fn get_event_inner<E: Payload + 'static, W: CleanupEvent>(
     result
 }
 
-fn set_event_inner<E: Payload + 'static, W: CleanupEvent>(
+pub(crate) fn set_event_inner<E: Payload + 'static, W: CleanupEvent>(
     state: &mut PluginHostState,
     event: &Resource<WasmEvent>,
     data: W,
@@ -519,6 +519,46 @@ mod tests {
         assert_eq!(event.vehicle_id, 7);
         assert_eq!(event.to, Vector3::new(9., 10., 11.));
         assert!(event.cancelled);
+        Ok(())
+    }
+
+    #[test]
+    fn potion_splash_writes_back_targets_and_preserves_metadata() -> wasmtime::Result<()> {
+        use pumpkin_core::plugin::entity::potion_splash::PotionSplashEvent;
+        use pumpkin_util::math::position::BlockPos;
+
+        let mut state = PluginHostState::new();
+        let location = BlockPos::new(4, 5, 6);
+        let mut event =
+            PotionSplashEvent::new(1, location, "minecraft:splash_potion".into(), vec![2, 3]);
+        let mut data = event.to_wasm_event(&mut state)?;
+        data.affected_entities.remove(0);
+        data.entity_id = 4;
+        data.location.x = 0;
+        data.potion_item = "minecraft:lingering_potion".into();
+        event.apply_wasm_event(data, &mut state)?;
+        assert_eq!(event.affected_entities, [3]);
+        assert!(!event.cancelled);
+        assert_eq!(event.entity_id, 1);
+        assert_eq!(event.location, location);
+        assert_eq!(event.potion_item, "minecraft:splash_potion");
+        Ok(())
+    }
+
+    #[test]
+    fn area_effect_cloud_writes_back_empty_targets() -> wasmtime::Result<()> {
+        use pumpkin_core::plugin::entity::area_effect_cloud_apply::AreaEffectCloudApplyEvent;
+
+        let mut state = PluginHostState::new();
+        let mut event = AreaEffectCloudApplyEvent::new(1, vec![2, 3]);
+        let mut data = event.to_wasm_event(&mut state)?;
+        data.affected_entities.clear();
+        data.entity_id = 4;
+        data.cancelled = true;
+        event.apply_wasm_event(data, &mut state)?;
+        assert!(event.affected_entities.is_empty());
+        assert!(event.cancelled);
+        assert_eq!(event.entity_id, 1);
         Ok(())
     }
 }

@@ -3,8 +3,14 @@
   "rules": {
     "renames": {},
     "defaults": {},
-    "adapters": {},
-    "semantics": {},
+    "adapters": {
+      "pumpkin:plugin/event/[method]event.set-area-effect-cloud-apply": "set_legacy_area_effect_cloud_apply",
+      "pumpkin:plugin/event/[method]event.set-potion-splash": "set_legacy_potion_splash"
+    },
+    "semantics": {
+      "pumpkin:plugin/event/[method]event.set-area-effect-cloud-apply": "v0.2 handlers can only write cancellation",
+      "pumpkin:plugin/event/[method]event.set-potion-splash": "v0.2 handlers can only write cancellation"
+    },
     "removed": [
       "pumpkin:plugin/world/[method]chunk-buffer.fill-biome",
       "pumpkin:plugin/world/[method]chunk-buffer.fill-cuboid",
