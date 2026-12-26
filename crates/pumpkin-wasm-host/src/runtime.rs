@@ -14,6 +14,12 @@ use crate::{
 use pumpkin_core::plugin::{Context, PluginMetadata, cache::calculate_hash_for_bytes, permissions};
 use pumpkin_plugin_runtime::RuntimeSpawner;
 
+#[expect(
+    dead_code,
+    reason = "the API compiler checks these v0.2 adapters, but this host only loads v0.3"
+)]
+pub mod migrations;
+
 #[derive(Clone, Copy, Default)]
 struct SocketPolicy {
     tcp_connect: bool,
