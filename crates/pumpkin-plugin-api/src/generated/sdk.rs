@@ -471,7 +471,8 @@ macro_rules! sdk_exports {
         PlayerResourcePackStatusEvent, PlayerSpawnLocationEvent,
         PlayerUnregisterChannelEvent, RaidFinishEvent, RaidSpawnWaveEvent, RaidStopEvent,
         RaidTriggerEvent, LightningStrikeEvent, PlayerChatRenderEvent,
-        PlayerChatViewerEvent, PlayerAuthenticationFailedEvent, EventType, Event };
+        PlayerChatViewerEvent, PlayerAuthenticationFailedEvent, FarmlandTrampleEvent,
+        EventType, Event };
     };
     (event) => {
         sdk_exports!(types event);
