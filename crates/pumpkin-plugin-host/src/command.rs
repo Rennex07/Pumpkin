@@ -174,6 +174,12 @@ impl CommandNode {
         Ok(())
     }
 
+    /// Hides this node from senders without the permission and rejects them when parsing.
+    #[api(since = "0.3.0")]
+    pub fn require_permission(&mut self, permission: String) {
+        self.0 = self.take().requires(permission);
+    }
+
     pub const fn require_with_handler_id(&mut self, handler_id: u32) -> HostResult<()> {
         let _ = handler_id;
         Err("require_with_handler_id not implemented")
@@ -213,6 +219,14 @@ impl Node {
         match self {
             Self::Literal(b) => Self::Literal(b),
             Self::Argument(b) => Self::Argument(b.suggests(provider)),
+        }
+    }
+
+    #[must_use]
+    fn requires(self, permission: String) -> Self {
+        match self {
+            Self::Literal(b) => Self::Literal(b.requires(permission)),
+            Self::Argument(b) => Self::Argument(b.requires(permission)),
         }
     }
 
