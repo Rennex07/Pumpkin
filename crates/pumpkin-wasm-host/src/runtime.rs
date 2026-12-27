@@ -14,6 +14,10 @@ use crate::{
 use pumpkin_core::plugin::{Context, PluginMetadata, cache::calculate_hash_for_bytes, permissions};
 use pumpkin_plugin_runtime::RuntimeSpawner;
 
+// The staged compatibility compiler generates routes for these helpers.
+#[allow(dead_code, reason = "Historical tracks are not enabled by the runtime yet")]
+pub(crate) mod migrations;
+
 #[derive(Clone, Copy, Default)]
 struct SocketPolicy {
     tcp_connect: bool,

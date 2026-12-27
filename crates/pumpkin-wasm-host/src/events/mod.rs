@@ -116,7 +116,7 @@ fn get_event_inner<E: Payload + 'static, W: CleanupEvent>(
     result
 }
 
-fn set_event_inner<E: Payload + 'static, W: CleanupEvent>(
+pub(crate) fn set_event_inner<E: Payload + 'static, W: CleanupEvent>(
     state: &mut PluginHostState,
     event: &Resource<WasmEvent>,
     data: W,
@@ -519,6 +519,41 @@ mod tests {
         assert_eq!(event.vehicle_id, 7);
         assert_eq!(event.to, Vector3::new(9., 10., 11.));
         assert!(event.cancelled);
+        Ok(())
+    }
+
+    #[test]
+    fn potion_and_cloud_apply_plugin_target_changes() -> wasmtime::Result<()> {
+        use pumpkin_core::plugin::api::events::entity::{
+            AreaEffectCloudApplyEvent, PotionSplashEvent,
+        };
+        use pumpkin_util::math::position::BlockPos;
+
+        let mut state = PluginHostState::new();
+        let mut potion = PotionSplashEvent::new(
+            1,
+            BlockPos::new(0, 0, 0),
+            "minecraft:splash_potion".to_owned(),
+            vec![2, 3],
+        );
+        let mut potion_data = potion.to_wasm_event(&mut state)?;
+        potion_data.entity_id = 9;
+        potion_data.potion_item = "minecraft:water".to_owned();
+        potion_data.affected_entities.remove(0);
+        potion.apply_wasm_event(potion_data, &mut state)?;
+        assert_eq!(potion.entity_id, 1);
+        assert_eq!(potion.potion_item, "minecraft:splash_potion");
+        assert_eq!(potion.affected_entities, vec![3]);
+
+        let mut cloud = AreaEffectCloudApplyEvent::new(1, vec![2, 3]);
+        let mut cloud_data = cloud.to_wasm_event(&mut state)?;
+        cloud_data.entity_id = 9;
+        cloud_data.affected_entities.clear();
+        cloud_data.cancelled = true;
+        cloud.apply_wasm_event(cloud_data, &mut state)?;
+        assert_eq!(cloud.entity_id, 1);
+        assert!(cloud.affected_entities.is_empty());
+        assert!(cloud.cancelled);
         Ok(())
     }
 }
