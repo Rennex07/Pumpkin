@@ -17,7 +17,7 @@ pub fn set_legacy_potion_splash(
     event: Resource<Event>,
     data: WitPotionSplashEvent,
 ) -> wasmtime::Result<Result<(), ()>> {
-    let result = set_event_inner(
+    set_event_inner(
         state,
         &event,
         data,
@@ -25,9 +25,7 @@ pub fn set_legacy_potion_splash(
             event.cancelled = data.cancelled;
             Ok(())
         },
-    );
-    drop(event);
-    result
+    )
 }
 
 pub fn set_legacy_area_effect_cloud_apply(
@@ -35,7 +33,7 @@ pub fn set_legacy_area_effect_cloud_apply(
     event: Resource<Event>,
     data: WitAreaEffectCloudApplyEvent,
 ) -> wasmtime::Result<Result<(), ()>> {
-    let result = set_event_inner(
+    set_event_inner(
         state,
         &event,
         data,
@@ -43,7 +41,5 @@ pub fn set_legacy_area_effect_cloud_apply(
             event.cancelled = data.cancelled;
             Ok(())
         },
-    );
-    drop(event);
-    result
+    )
 }

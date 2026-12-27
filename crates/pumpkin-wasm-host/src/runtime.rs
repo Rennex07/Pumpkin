@@ -18,6 +18,10 @@ use pumpkin_plugin_runtime::RuntimeSpawner;
     dead_code,
     reason = "the API compiler checks these v0.2 adapters, but this host only loads v0.3"
 )]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the generated migration wrappers pass the lifted event handle by value"
+)]
 pub mod migrations;
 
 #[derive(Clone, Copy, Default)]
