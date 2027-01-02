@@ -802,13 +802,12 @@ impl MobHandle {
                 }
             }
             MobData::Ageable(ageable_data) => {
-                if let Some(living) = self.0.get_living_entity() {
-                    let age = if ageable_data.is_baby && ageable_data.age >= 0 {
-                        -24000
-                    } else {
-                        ageable_data.age
-                    };
-                    living.entity.age.store(age, Ordering::Relaxed);
+                let age = if ageable_data.is_baby && ageable_data.age >= 0 {
+                    -24000
+                } else {
+                    ageable_data.age
+                };
+                if crate::world_living::set_entity_age(self.0.as_ref(), age) {
                     return true;
                 }
             }

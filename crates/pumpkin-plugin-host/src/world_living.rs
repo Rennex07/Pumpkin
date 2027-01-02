@@ -4,6 +4,7 @@ use crate::{
 };
 use pumpkin_core::entity::{
     EntityBase, attributes::send_attribute_updates_for_living, living::LivingEntity as CoreLiving,
+    mob::Mob as CoreMob,
 };
 use pumpkin_data::{
     data_component_impl::EquipmentSlot as InternalEquipmentSlot, entity::EntityPose,
@@ -56,6 +57,18 @@ impl From<EquipmentSlot> for InternalEquipmentSlot {
             EquipmentSlot::Saddle => Self::SADDLE,
         }
     }
+}
+
+pub(crate) fn set_entity_age(entity: &dyn EntityBase, age: i32) -> bool {
+    if let Some(ageable) = entity.get_mob().and_then(CoreMob::as_ageable) {
+        ageable.set_age(age);
+        return true;
+    }
+    if let Some(living) = entity.get_living_entity() {
+        living.entity.age.store(age, Ordering::Relaxed);
+        return true;
+    }
+    false
 }
 
 #[repr(transparent)]
@@ -420,9 +433,7 @@ impl LivingEntityHandle {
     }
 
     pub fn set_age(&self, age: i32) {
-        if let Some(living) = self.0.get_living_entity() {
-            living.entity.age.store(age, Ordering::Relaxed);
-        }
+        set_entity_age(self.0.as_ref(), age);
     }
 
     #[expect(
